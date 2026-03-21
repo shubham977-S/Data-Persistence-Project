@@ -1,15 +1,39 @@
-using System;
-using System.Collections;
-using System.Collections.Generic;
 using UnityEngine;
+using UnityEngine.UI;
+using UnityEngine.SceneManagement;
 
 public class DeathZone : MonoBehaviour
 {
-    public MainManager Manager;
+    public GameObject gameOverPanel; 
 
-    private void OnCollisionEnter(Collision other)
+    private bool isGameOver = false;
+
+    private void OnTriggerEnter(Collider other)
     {
-        Destroy(other.gameObject);
-        Manager.GameOver();
+        if (other.CompareTag("Ball"))
+        {
+            Destroy(other.gameObject);
+
+            ScoreManager manager = FindObjectOfType<ScoreManager>();
+            if (manager != null)
+                manager.CheckHighScore();
+
+            ShowGameOver();
+        }
+    }
+
+    void ShowGameOver()
+    {
+        isGameOver = true;
+        if (gameOverPanel != null)
+            gameOverPanel.SetActive(true);
+    }
+
+    void Update()
+    {
+        if (isGameOver && Input.GetKeyDown(KeyCode.Space))
+        {
+            SceneManager.LoadScene(0); 
+        }
     }
 }
